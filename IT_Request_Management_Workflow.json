@@ -1,0 +1,988 @@
+{
+  "name": "IT Department Request Management Workflow",
+  "nodes": [
+    {
+      "parameters": {
+        "formTitle": "IT Support Request",
+        "formDescription": "Report hardware, network or system performance issues to the IT Department.",
+        "formFields": {
+          "values": [
+            {
+              "fieldLabel": "Employee Full Name",
+              "requiredField": true
+            },
+            {
+              "fieldLabel": "Email Address",
+              "fieldType": "email",
+              "requiredField": true
+            },
+            {
+              "fieldLabel": "Department / Unit",
+              "requiredField": true
+            },
+            {
+              "fieldLabel": "Issue Category",
+              "fieldType": "dropdown",
+              "fieldOptions": {
+                "values": [
+                  {
+                    "option": "Hardware"
+                  },
+                  {
+                    "option": "Network"
+                  },
+                  {
+                    "option": "System Performance"
+                  }
+                ]
+              },
+              "requiredField": true
+            },
+            {
+              "fieldLabel": "Description of the Problem",
+              "fieldType": "textarea",
+              "requiredField": true
+            },
+            {
+              "fieldLabel": "Severity",
+              "fieldType": "dropdown",
+              "fieldOptions": {
+                "values": [
+                  {
+                    "option": "Low"
+                  },
+                  {
+                    "option": "Medium"
+                  },
+                  {
+                    "option": "High"
+                  },
+                  {
+                    "option": "Critical"
+                  }
+                ]
+              },
+              "requiredField": true
+            },
+            {
+              "fieldLabel": "Work Location",
+              "fieldType": "dropdown",
+              "fieldOptions": {
+                "values": [
+                  {
+                    "option": "Onsite"
+                  },
+                  {
+                    "option": "Remote"
+                  }
+                ]
+              },
+              "requiredField": true
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "fb9088af-0d8b-58a7-9ba7-ca8cb2122445",
+      "name": "IT Support Request Form",
+      "type": "n8n-nodes-base.formTrigger",
+      "typeVersion": 2.2,
+      "position": [
+        0,
+        300
+      ],
+      "webhookId": "d7aae282-21d7-5d5e-8992-6af386a01425"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "f219015a-c093-57d3-9b69-f9638a6bffb4",
+              "name": "requestId",
+              "value": "={{ 'IT-' + $now.toFormat('yyyyLLdd-HHmmss') }}",
+              "type": "string"
+            },
+            {
+              "id": "3cbdf098-1d26-5c99-bf9a-1a43193d15ee",
+              "name": "submittedAt",
+              "value": "={{ $now.toFormat('yyyy-LL-dd HH:mm:ss') }}",
+              "type": "string"
+            },
+            {
+              "id": "3d25d8c8-d3b9-54f3-ac10-ac2e6fb23325",
+              "name": "employeeName",
+              "value": "={{ $json['Employee Full Name'] }}",
+              "type": "string"
+            },
+            {
+              "id": "d72b16a0-ff0c-5806-8f0d-800968cfcb86",
+              "name": "email",
+              "value": "={{ $json['Email Address'] }}",
+              "type": "string"
+            },
+            {
+              "id": "c3043709-14e0-560d-b950-4cb918f7f715",
+              "name": "department",
+              "value": "={{ $json['Department / Unit'] }}",
+              "type": "string"
+            },
+            {
+              "id": "19dd6bc6-fecf-5b36-85ef-d2dd85a1a607",
+              "name": "category",
+              "value": "={{ $json['Issue Category'] }}",
+              "type": "string"
+            },
+            {
+              "id": "35936733-ee4d-5186-9d1e-5576467a296c",
+              "name": "description",
+              "value": "={{ $json['Description of the Problem'] }}",
+              "type": "string"
+            },
+            {
+              "id": "9b2eaec0-ec98-570e-8587-4c08efc86449",
+              "name": "severity",
+              "value": "={{ $json['Severity'] }}",
+              "type": "string"
+            },
+            {
+              "id": "07446cb9-2034-5e5b-a57e-8a8c47691ee7",
+              "name": "workLocation",
+              "value": "={{ $json['Work Location'] }}",
+              "type": "string"
+            },
+            {
+              "id": "ca0a3dce-09a1-57d5-af28-6377968298c2",
+              "name": "status",
+              "value": "Pending IT Review",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "1e5e0ace-056d-5259-85d2-8aeafa930138",
+      "name": "Prepare Request Data",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        240,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "value": "YOUR_GOOGLE_SHEET_ID",
+          "mode": "id"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "Requests",
+          "mode": "name"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "Request ID": "={{ $json.requestId }}",
+            "Date Submitted": "={{ $json.submittedAt }}",
+            "Employee Name": "={{ $json.employeeName }}",
+            "Email": "={{ $json.email }}",
+            "Department": "={{ $json.department }}",
+            "Category": "={{ $json.category }}",
+            "Description": "={{ $json.description }}",
+            "Severity": "={{ $json.severity }}",
+            "Work Location": "={{ $json.workLocation }}",
+            "Status": "={{ $json.status }}",
+            "Assigned Technician": "",
+            "Resolution Notes": "",
+            "Resolution Notified": "No"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "Request ID",
+              "displayName": "Request ID",
+              "required": false,
+              "defaultMatch": true,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Date Submitted",
+              "displayName": "Date Submitted",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Employee Name",
+              "displayName": "Employee Name",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Email",
+              "displayName": "Email",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Department",
+              "displayName": "Department",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Category",
+              "displayName": "Category",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Description",
+              "displayName": "Description",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Severity",
+              "displayName": "Severity",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Work Location",
+              "displayName": "Work Location",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Status",
+              "displayName": "Status",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Assigned Technician",
+              "displayName": "Assigned Technician",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Resolution Notes",
+              "displayName": "Resolution Notes",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Resolution Notified",
+              "displayName": "Resolution Notified",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "8d0be84a-5b55-54e2-9474-6bd445ae96f0",
+      "name": "Log Request to Google Sheets",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.5,
+      "position": [
+        480,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "sendTo": "it-support@yourcompany.com",
+        "subject": "=[{{ $('Prepare Request Data').item.json.severity }}] New IT Request {{ $('Prepare Request Data').item.json.requestId }} - {{ $('Prepare Request Data').item.json.category }}",
+        "message": "=<div style=\"font-family:Arial,sans-serif;font-size:14px;line-height:1.5\"><h3>New IT Support Request</h3><p><b>Request ID:</b> {{ $('Prepare Request Data').item.json.requestId }}<br><b>Submitted:</b> {{ $('Prepare Request Data').item.json.submittedAt }}<br><b>Employee:</b> {{ $('Prepare Request Data').item.json.employeeName }} ({{ $('Prepare Request Data').item.json.email }})<br><b>Department / Unit:</b> {{ $('Prepare Request Data').item.json.department }}<br><b>Category:</b> {{ $('Prepare Request Data').item.json.category }}<br><b>Severity:</b> {{ $('Prepare Request Data').item.json.severity }}<br><b>Work location:</b> {{ $('Prepare Request Data').item.json.workLocation }}</p><p><b>Description:</b><br>{{ $('Prepare Request Data').item.json.description }}</p><p>{{ $('Prepare Request Data').item.json.severity === 'Critical' ? 'CRITICAL: immediate intervention and prioritised resolution required.' + ($('Prepare Request Data').item.json.workLocation === 'Remote' ? ' Employee is remote, so contact them immediately and coordinate the fastest practical response.' : '') : ($('Prepare Request Data').item.json.workLocation === 'Remote' ? 'Employee is remote: arrange remote troubleshooting and ask them to bring the laptop on their next onsite visit.' : 'Please assess and diagnose.') }}</p><p>Update the request status and resolution notes in the Google Sheet tracker.</p></div>",
+        "options": {
+          "appendAttribution": false
+        }
+      },
+      "id": "71ff8309-6726-5628-9d49-e8e26af73bfd",
+      "name": "Notify IT Department",
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.1,
+      "position": [
+        720,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "rules": {
+          "values": [
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": false,
+                  "leftValue": "",
+                  "typeValidation": "loose"
+                },
+                "conditions": [
+                  {
+                    "id": "7b93858f-1353-51e3-9f76-02769b54ee78",
+                    "leftValue": "={{ $('Prepare Request Data').item.json.severity }}",
+                    "rightValue": "Critical",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renamedOutput": true,
+              "outputKey": "Critical"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": false,
+                  "leftValue": "",
+                  "typeValidation": "loose"
+                },
+                "conditions": [
+                  {
+                    "id": "d6bcbd75-4bd4-5d60-8676-389061532cd5",
+                    "leftValue": "={{ $('Prepare Request Data').item.json.severity }}",
+                    "rightValue": "High",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renamedOutput": true,
+              "outputKey": "High"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": false,
+                  "leftValue": "",
+                  "typeValidation": "loose"
+                },
+                "conditions": [
+                  {
+                    "id": "94c612c4-4a62-5673-b48b-360909fcaad3",
+                    "leftValue": "={{ $('Prepare Request Data').item.json.severity }}",
+                    "rightValue": "Medium",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renamedOutput": true,
+              "outputKey": "Medium"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": false,
+                  "leftValue": "",
+                  "typeValidation": "loose"
+                },
+                "conditions": [
+                  {
+                    "id": "cc206b62-b410-5a0f-bf2f-51f181685a89",
+                    "leftValue": "={{ $('Prepare Request Data').item.json.severity }}",
+                    "rightValue": "Low",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renamedOutput": true,
+              "outputKey": "Low"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "056ff319-29b5-5af1-a961-81876a3b7c4e",
+      "name": "Check Severity",
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 3.2,
+      "position": [
+        960,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "select": "channel",
+        "channelId": {
+          "__rl": true,
+          "value": "YOUR_SLACK_CHANNEL_ID",
+          "mode": "id"
+        },
+        "text": "=:rotating_light: CRITICAL IT request {{ $('Prepare Request Data').item.json.requestId }} from {{ $('Prepare Request Data').item.json.employeeName }} ({{ $('Prepare Request Data').item.json.department }}): {{ $('Prepare Request Data').item.json.description }}",
+        "otherOptions": {}
+      },
+      "id": "6f74dfcd-dcd4-5d93-99ca-d9d001b1f8b1",
+      "name": "Alert IT on Slack (Critical)",
+      "type": "n8n-nodes-base.slack",
+      "typeVersion": 2.3,
+      "position": [
+        1200,
+        60
+      ],
+      "disabled": true
+    },
+    {
+      "parameters": {
+        "sendTo": "={{ $('Prepare Request Data').item.json.email }}",
+        "subject": "=IT Support Request - Critical Severity ({{ $('Prepare Request Data').item.json.requestId }})",
+        "message": "=<div style=\"font-family:Arial,sans-serif;font-size:14px;line-height:1.5\"><p>Dear {{ $('Prepare Request Data').item.json.employeeName }},</p><p>Your IT support request has been received successfully.</p><p><b>Request ID:</b> {{ $('Prepare Request Data').item.json.requestId }}<br><b>Issue:</b> {{ $('Prepare Request Data').item.json.description }}<br><b>Category:</b> {{ $('Prepare Request Data').item.json.category }}<br><b>Severity:</b> Critical<br><b>Status:</b> Pending IT Intervention</p><p>Due to the critical severity of this issue, please bring your laptop to the IT office immediately for urgent diagnosis and resolution. Our IT team has been notified and will prioritise your request.</p>{{ $('Prepare Request Data').item.json.workLocation === 'Remote' ? '<p>Because you are working remotely, the IT team will contact you immediately to coordinate the fastest practical response.</p>' : '' }}<p>Regards,<br>IT Support Team</p></div>",
+        "options": {
+          "appendAttribution": false
+        }
+      },
+      "id": "7272dd04-bf59-5589-93d1-5c81d7833545",
+      "name": "Email Employee: Critical",
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.1,
+      "position": [
+        1200,
+        260
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": false,
+            "leftValue": "",
+            "typeValidation": "loose"
+          },
+          "conditions": [
+            {
+              "id": "c66e4ea7-cc65-50f2-aa8d-98052a8c0ae4",
+              "leftValue": "={{ $('Prepare Request Data').item.json.workLocation }}",
+              "rightValue": "Onsite",
+              "operator": {
+                "type": "string",
+                "operation": "equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "9e63324b-c196-50f8-a2f2-3c3b840b0a32",
+      "name": "Employee Onsite?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        1200,
+        520
+      ]
+    },
+    {
+      "parameters": {
+        "sendTo": "={{ $('Prepare Request Data').item.json.email }}",
+        "subject": "=IT Support Request - {{ $('Prepare Request Data').item.json.severity }} Severity ({{ $('Prepare Request Data').item.json.requestId }})",
+        "message": "=<div style=\"font-family:Arial,sans-serif;font-size:14px;line-height:1.5\"><p>Dear {{ $('Prepare Request Data').item.json.employeeName }},</p><p>Your IT support request has been received successfully.</p><p><b>Request ID:</b> {{ $('Prepare Request Data').item.json.requestId }}<br><b>Issue:</b> {{ $('Prepare Request Data').item.json.description }}<br><b>Category:</b> {{ $('Prepare Request Data').item.json.category }}<br><b>Severity:</b> {{ $('Prepare Request Data').item.json.severity }}<br><b>Status:</b> Pending IT Assessment</p><p>{{ ({Low:'Please bring your laptop to the IT office for assessment.',Medium:'Please bring your laptop to the IT office for diagnosis.',High:'Please bring your laptop to the IT office as soon as possible for urgent assessment.'})[$('Prepare Request Data').item.json.severity] }}</p><p>Our IT team has been notified.</p><p>Regards,<br>IT Support Team</p></div>",
+        "options": {
+          "appendAttribution": false
+        }
+      },
+      "id": "2a6837f1-7853-53b4-ad11-3ec8c6a9264a",
+      "name": "Email Employee: Bring Laptop Now",
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.1,
+      "position": [
+        1440,
+        440
+      ]
+    },
+    {
+      "parameters": {
+        "sendTo": "={{ $('Prepare Request Data').item.json.email }}",
+        "subject": "=IT Support Request - {{ $('Prepare Request Data').item.json.severity }} Severity ({{ $('Prepare Request Data').item.json.requestId }})",
+        "message": "=<div style=\"font-family:Arial,sans-serif;font-size:14px;line-height:1.5\"><p>Dear {{ $('Prepare Request Data').item.json.employeeName }},</p><p>Your IT support request has been received successfully.</p><p><b>Request ID:</b> {{ $('Prepare Request Data').item.json.requestId }}<br><b>Issue:</b> {{ $('Prepare Request Data').item.json.description }}<br><b>Category:</b> {{ $('Prepare Request Data').item.json.category }}<br><b>Severity:</b> {{ $('Prepare Request Data').item.json.severity }}<br><b>Status:</b> Pending IT Assessment</p><p>{{ ({Low:'Please bring your laptop to the IT office when next onsite for assessment.',Medium:'Please bring your laptop to the IT office when next onsite for diagnosis.',High:'Please bring your laptop to the IT office as soon as you are onsite for urgent assessment.'})[$('Prepare Request Data').item.json.severity] }}</p><p>In the meantime, the IT team may arrange remote troubleshooting with you.</p><p>Regards,<br>IT Support Team</p></div>",
+        "options": {
+          "appendAttribution": false
+        }
+      },
+      "id": "c429bb06-87af-5dbe-b88f-001734d41c16",
+      "name": "Email Employee: Bring Laptop When Onsite",
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.1,
+      "position": [
+        1440,
+        620
+      ]
+    },
+    {
+      "parameters": {
+        "pollTimes": {
+          "item": [
+            {
+              "mode": "everyMinute"
+            }
+          ]
+        },
+        "documentId": {
+          "__rl": true,
+          "value": "YOUR_GOOGLE_SHEET_ID",
+          "mode": "id"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "Requests",
+          "mode": "name"
+        },
+        "event": "rowUpdate",
+        "options": {
+          "columnsToWatch": [
+            "Status"
+          ]
+        }
+      },
+      "id": "bf1c1e55-a1c8-5c57-8f2d-468af4430071",
+      "name": "Watch for Status Updates",
+      "type": "n8n-nodes-base.googleSheetsTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        900
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": false,
+            "leftValue": "",
+            "typeValidation": "loose"
+          },
+          "conditions": [
+            {
+              "id": "160f6763-af31-5d16-aa5a-21f15a1b5afc",
+              "leftValue": "={{ $json['Status'] }}",
+              "rightValue": "Resolved",
+              "operator": {
+                "type": "string",
+                "operation": "equals"
+              }
+            },
+            {
+              "id": "2f1faf7f-0460-5ea2-8c1f-e2dcef121f45",
+              "leftValue": "={{ $json['Resolution Notified'] }}",
+              "rightValue": "Yes",
+              "operator": {
+                "type": "string",
+                "operation": "notEquals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "f374b138-4fe9-5b9e-88ec-f441e33a171c",
+      "name": "Is Request Resolved?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        240,
+        900
+      ]
+    },
+    {
+      "parameters": {
+        "sendTo": "={{ $json['Email'] }}",
+        "subject": "=IT Support Request Resolved ({{ $json['Request ID'] }})",
+        "message": "=<div style=\"font-family:Arial,sans-serif;font-size:14px;line-height:1.5\"><p>Dear {{ $json['Employee Name'] }},</p><p>Your IT support request <b>{{ $json['Request ID'] }}</b> has been resolved.</p><p><b>Issue:</b> {{ $json['Description'] }}<br><b>Status:</b> Resolved<br><b>Resolution notes:</b> {{ $json['Resolution Notes'] || 'Issue resolved by the IT team.' }}</p><p>If the problem returns, please submit a new IT support request.</p><p>Regards,<br>IT Support Team</p></div>",
+        "options": {
+          "appendAttribution": false
+        }
+      },
+      "id": "dd227f8b-baa3-5b4b-8676-107a5044a6c2",
+      "name": "Email Employee: Resolved",
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.1,
+      "position": [
+        480,
+        880
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "update",
+        "documentId": {
+          "__rl": true,
+          "value": "YOUR_GOOGLE_SHEET_ID",
+          "mode": "id"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "Requests",
+          "mode": "name"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "Request ID": "={{ $('Watch for Status Updates').item.json['Request ID'] }}",
+            "Resolution Notified": "Yes"
+          },
+          "matchingColumns": [
+            "Request ID"
+          ],
+          "schema": [
+            {
+              "id": "Request ID",
+              "displayName": "Request ID",
+              "required": false,
+              "defaultMatch": true,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Date Submitted",
+              "displayName": "Date Submitted",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Employee Name",
+              "displayName": "Employee Name",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Email",
+              "displayName": "Email",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Department",
+              "displayName": "Department",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Category",
+              "displayName": "Category",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Description",
+              "displayName": "Description",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Severity",
+              "displayName": "Severity",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Work Location",
+              "displayName": "Work Location",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Status",
+              "displayName": "Status",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Assigned Technician",
+              "displayName": "Assigned Technician",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Resolution Notes",
+              "displayName": "Resolution Notes",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Resolution Notified",
+              "displayName": "Resolution Notified",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "da417323-f482-5bdd-963a-c6d8e7e0aacb",
+      "name": "Mark Resolution Notified",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.5,
+      "position": [
+        720,
+        880
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## IT Request Management\n**Setup before activating**\n1. Create a Google Sheet with a tab named `Requests` and these headers in row 1: Request ID, Date Submitted, Employee Name, Email, Department, Category, Description, Severity, Work Location, Status, Assigned Technician, Resolution Notes, Resolution Notified\n2. Paste the Sheet ID into both Google Sheets nodes and the Sheets trigger\n3. Connect Google Sheets and Gmail credentials (or swap Gmail for Outlook)\n4. Change the IT department email in **Notify IT Department**\n5. Optional: enable the Slack node for Critical alerts\n6. IT team sets Status to `Resolved` in the sheet to trigger the resolution email",
+        "height": 330,
+        "width": 620
+      },
+      "id": "96be7820-0cf2-5f62-989f-bc9991e8159e",
+      "name": "Note: Setup",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -20,
+        40
+      ]
+    },
+    {
+      "parameters": {
+        "content": "### Resolution tracking\nWhen IT changes Status to `Resolved` in the sheet, the employee is emailed and the row is marked as notified.",
+        "height": 260,
+        "width": 160
+      },
+      "id": "568b439b-eae4-5682-bfe7-695774e58605",
+      "name": "Note: Resolution",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -20,
+        780
+      ]
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "IT Support Request Form": {
+      "main": [
+        [
+          {
+            "node": "Prepare Request Data",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Prepare Request Data": {
+      "main": [
+        [
+          {
+            "node": "Log Request to Google Sheets",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Log Request to Google Sheets": {
+      "main": [
+        [
+          {
+            "node": "Notify IT Department",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Notify IT Department": {
+      "main": [
+        [
+          {
+            "node": "Check Severity",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Check Severity": {
+      "main": [
+        [
+          {
+            "node": "Email Employee: Critical",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Alert IT on Slack (Critical)",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Employee Onsite?",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Employee Onsite?",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Employee Onsite?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Employee Onsite?": {
+      "main": [
+        [
+          {
+            "node": "Email Employee: Bring Laptop Now",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Email Employee: Bring Laptop When Onsite",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Watch for Status Updates": {
+      "main": [
+        [
+          {
+            "node": "Is Request Resolved?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Is Request Resolved?": {
+      "main": [
+        [
+          {
+            "node": "Email Employee: Resolved",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        []
+      ]
+    },
+    "Email Employee: Resolved": {
+      "main": [
+        [
+          {
+            "node": "Mark Resolution Notified",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "tags": []
+}
